@@ -147,6 +147,23 @@ export default function ThreadClient({
     );
   }
 
+  // Spam applies to the whole conversation, as in Gmail. Once it's in Spam
+  // (or back out with "Not spam") this email is done with, like Archive.
+  async function setSpam(spam: boolean) {
+    try {
+      await apiFetch(`/api/gmail/thread/${threadId}/spam`, {
+        method: "POST",
+        body: JSON.stringify({ spam }),
+      });
+      for (const m of messages) announceMessageAction(m.id, spam ? "spam" : "unspam");
+      leave();
+    } catch (err) {
+      if (err instanceof ReconnectRequiredClientError) {
+        window.location.href = "/connect?reason=expired";
+      }
+    }
+  }
+
   async function act(id: string, action: "star" | "unstar" | "archive" | "trash") {
     try {
       await apiFetch(`/api/gmail/messages/${id}`, {
@@ -241,6 +258,15 @@ export default function ThreadClient({
             <button onClick={() => act(last.id, "archive")} className="hover:text-body">
               Archive
             </button>
+            {messages.some((m) => m.labelIds.includes("SPAM")) ? (
+              <button onClick={() => setSpam(false)} title="Move back to the Inbox" className="hover:text-body">
+                Not spam
+              </button>
+            ) : (
+              <button onClick={() => setSpam(true)} title="Report as spam" className="hover:text-body">
+                Spam
+              </button>
+            )}
             <button onClick={() => act(last.id, "trash")} className="text-seal-deep hover:underline">
               Trash
             </button>

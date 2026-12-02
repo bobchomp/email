@@ -390,7 +390,9 @@ export default function InboxClient({
     | "archive"
     | "unarchive"
     | "trash"
-    | "untrash";
+    | "untrash"
+    | "spam"
+    | "unspam";
 
   // Mirrors the label add/remove the API route applies for each action, so
   // the list can be updated in place instead of doing a full reload (which
@@ -404,6 +406,8 @@ export default function InboxClient({
     unarchive: { add: ["INBOX"], remove: [] },
     trash: { add: ["TRASH"], remove: ["INBOX"] },
     untrash: { add: ["INBOX"], remove: ["TRASH"] },
+    spam: { add: ["SPAM"], remove: ["INBOX"] },
+    unspam: { add: ["INBOX"], remove: ["SPAM"] },
   };
 
   // Keeps `messages` state and the sessionStorage cache in sync for any
@@ -435,10 +439,11 @@ export default function InboxClient({
     // If the message no longer matches the folder we're viewing (e.g.
     // archiving it while looking at Inbox), drop it from the list — except
     // that reading something in Unread keeps it there until the next
-    // refresh, and trashed mail leaves every folder but Trash.
+    // refresh, and trashed/spam mail leaves every folder but Trash/Spam.
     const next = changed.filter((m) => {
       if (!ids.includes(m.id)) return true;
       if (m.labelIds.includes("TRASH") && folder.key !== "TRASH") return false;
+      if (m.labelIds.includes("SPAM") && folder.key !== "SPAM") return false;
       const required = (folder.labelIds ?? []).filter(
         (l) => !(folder.key === "UNREAD" && l === "UNREAD")
       );
