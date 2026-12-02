@@ -1,7 +1,7 @@
 // Emails open in their own browser tab. These helpers keep that tab and the
 // inbox tab that opened it in step.
 
-export type SyncedAction = "markRead" | "star" | "unstar" | "archive" | "trash";
+export type SyncedAction = "markRead" | "star" | "unstar" | "archive" | "trash" | "spam" | "unspam";
 
 type MessageActionEvent = { type: "messageAction"; messageId: string; action: SyncedAction };
 type LabelsChangedEvent = { type: "labelsChanged" };

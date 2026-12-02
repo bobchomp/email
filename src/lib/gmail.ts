@@ -308,6 +308,20 @@ export async function setThreadFolders(
   );
 }
 
+// Reports a whole conversation as spam (into Spam, out of the Inbox), or
+// undoes that ("Not spam": back to the Inbox), as Gmail does.
+export async function setThreadSpam(threadId: string, spam: boolean): Promise<void> {
+  await withGmail((gmail) =>
+    gmail.users.threads.modify({
+      userId: "me",
+      id: threadId,
+      requestBody: spam
+        ? { addLabelIds: ["SPAM"], removeLabelIds: ["INBOX"] }
+        : { addLabelIds: ["INBOX"], removeLabelIds: ["SPAM"] },
+    })
+  );
+}
+
 export async function trashMessage(id: string): Promise<void> {
   await withGmail((gmail) => gmail.users.messages.trash({ userId: "me", id }));
 }
